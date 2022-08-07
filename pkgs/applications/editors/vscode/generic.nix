@@ -99,12 +99,14 @@ stdenv.mkDerivation (
     fhs =
       {
         additionalPkgs ? pkgs: [ ],
+        profile ? "",
       }:
       let
         defaultArgs = {
           # also determines the name of the wrapped command
           pname = executableName;
           inherit version;
+          inherit profile;
 
           # additional libraries which are commonly needed for extensions
           targetPkgs =
@@ -204,8 +206,8 @@ stdenv.mkDerivation (
         __structuredAttrs = true;
       });
       fhsWithPackages =
-        f:
-        (fhs { additionalPkgs = f; }).overrideAttrs (old: {
+        args:
+        (fhs args).overrideAttrs (old: {
           strictDeps = true;
           __structuredAttrs = true;
         });
@@ -394,9 +396,15 @@ stdenv.mkDerivation (
         --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations --enable-wayland-ime=true --wayland-text-input-version=3}}"
         --append-flags ${lib.escapeShellArg commandLineArgs}
       )
-    '' + ( lib.optionalString (system == "i686-linux" || system == "x86_64-linux") ''
+    ''
+    + (lib.optionalString (system == "i686-linux" || system == "x86_64-linux") ''
       gappsWrapperArgs+=(
-        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ systemdLibs fontconfig ]}
+        --prefix LD_LIBRARY_PATH : ${
+          lib.makeLibraryPath [
+            systemdLibs
+            fontconfig
+          ]
+        }
       )
     '');
 
