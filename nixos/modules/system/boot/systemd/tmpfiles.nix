@@ -320,7 +320,6 @@ in
         cd $out/lib/tmpfiles.d
 
         ln -s "${systemd}/example/tmpfiles.d/credstore.conf"
-        ln -s "${systemd}/example/tmpfiles.d/home.conf"
         ln -s "${systemd}/example/tmpfiles.d/journal-nocow.conf"
         ${optionalString systemd.withPortabled ''ln -s "${systemd}/example/tmpfiles.d/portables.conf"''}
         ln -s "${systemd}/example/tmpfiles.d/static-nodes-permissions.conf"
